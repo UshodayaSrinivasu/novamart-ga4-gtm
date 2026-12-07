@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Confirmed | NovaMart</title>
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Initialize dataLayer & User-ID BEFORE Google Tag Manager -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    (function() {
+      try {
+        var savedUser = JSON.parse(localStorage.getItem('novamart_user') || 'null');
+        if (savedUser && savedUser.user_id) {
+          window.dataLayer.push({
+            user_id: savedUser.user_id,
+            login_status: 'logged_in',
+            user_tier: savedUser.tier || 'standard'
+          });
+        } else {
+          window.dataLayer.push({
+            login_status: 'guest'
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Tag Manager (Replace GTM-XXXXXXX with your Container ID) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+  <!-- End Google Tag Manager -->
+</head>
+<body data-active-nav="">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="site-header"></header>
+
+  <main class="container">
+    
+  <div class="panel" style="max-width:680px;">
+    <div style="text-align:center; margin-bottom:1.25rem;">
+      <div style="font-size:3rem;">🎉</div>
+      <h1>Order Confirmed!</h1>
+      <p style="color:var(--muted);">Your order has been placed successfully.</p>
+    </div>
+    <div id="confirmation-details"></div>
+    <div style="text-align:center; margin-top:1.5rem;">
+      <a href="index.html" class="btn btn-primary">Continue Shopping</a>
+    </div>
+  </div>
+
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/datalayer.js"></script>
+  <script src="js/app.js"></script>
+  
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var box = document.getElementById("confirmation-details");
+  var order = null;
+  try {
+    order = JSON.parse(sessionStorage.getItem(window.NovaApp.LAST_ORDER_KEY) || "null");
+  } catch (e) {}
+
+  if (!order) {
+    box.innerHTML = '<div class="alert alert-info">No recent order found in this session.</div>';
+    return;
+  }
+
+  // Deduplication guard: prevent duplicate GA4 purchase events if user refreshes the page
+  var trackedKey = "novamart_tracked_" + order.transaction_id;
+  if (!sessionStorage.getItem(trackedKey)) {
+    window.NovaDL.pushPurchase(order);
+    sessionStorage.setItem(trackedKey, "true");
+  }
+
+  var itemsHtml = order.items.map(function(ci) {
+    return '<div class="summary-row"><span>' + ci.product.item_name + ' × ' + ci.quantity + '</span><span>' + window.NovaApp.formatINR(ci.product.price * ci.quantity) + '</span></div>';
+  }).join("");
+
+  box.innerHTML =
+    '<div class="alert alert-success"><strong>Transaction ID:</strong> <code>' + order.transaction_id + '</code><br>' +
+    '<strong>Payment:</strong> ' + order.payment_type + ' · <strong>Shipping:</strong> ' + order.shipping_tier + '</div>' +
+    itemsHtml +
+    '<hr style="border:none; border-top:1px solid var(--border); margin:0.75rem 0;" />' +
+    '<div class="summary-row"><span>GST (18%)</span><span>' + window.NovaApp.formatINR(order.tax) + '</span></div>' +
+    '<div class="summary-row"><span>Shipping</span><span>' + (order.shipping ? window.NovaApp.formatINR(order.shipping) : 'Free') + '</span></div>' +
+    (order.coupon ? '<div class="summary-row" style="color:var(--success);"><span>Coupon (' + order.coupon + ')</span><span>-' + window.NovaApp.formatINR(order.discount) + '</span></div>' : '') +
+    '<div class="summary-row total"><span>Total Paid</span><span>' + window.NovaApp.formatINR(order.total) + '</span></div>';
+});
+</script>
+
+</body>
+</html>

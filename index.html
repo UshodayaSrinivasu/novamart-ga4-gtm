@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome | NovaMart</title>
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Initialize dataLayer & User-ID BEFORE Google Tag Manager -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    (function() {
+      try {
+        var savedUser = JSON.parse(localStorage.getItem('novamart_user') || 'null');
+        if (savedUser && savedUser.user_id) {
+          window.dataLayer.push({
+            user_id: savedUser.user_id,
+            login_status: 'logged_in',
+            user_tier: savedUser.tier || 'standard'
+          });
+        } else {
+          window.dataLayer.push({
+            login_status: 'guest'
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Tag Manager (Replace GTM-XXXXXXX with your Container ID) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+  <!-- End Google Tag Manager -->
+</head>
+<body data-active-nav="home">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="site-header"></header>
+
+  <main class="container">
+    
+  <section class="hero" id="hero-promo" data-promo-id="PROMO_FESTIVE_2026" data-promo-name="Festive Mega Sale 10% Off">
+    <h1>Welcome to NovaMart</h1>
+    <p>Explore Kids, Electronics, Home &amp; Kitchen, and Fashion. Use promo code <strong>SAVE10</strong> at checkout for 10% off your order, or submit a B2B bulk inquiry.</p>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+      <a href="category-electronics.html" class="btn btn-light promo-cta" data-promo-id="PROMO_FESTIVE_2026" data-promo-name="Festive Mega Sale 10% Off" data-creative-name="Hero Banner Electronics" data-creative-slot="hero_banner">Shop Electronics</a>
+      <a href="lead.html" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.5);">Request Bulk Quote</a>
+    </div>
+  </section>
+
+  <h2 class="section-title">Shop by Category</h2>
+  <div class="grid-4">
+    <a href="category-kids.html" class="cat-promo cat-kids promo-cta" data-promo-id="PROMO_CAT_KIDS" data-promo-name="Kids Learning & Play" data-creative-name="Kids Category Card" data-creative-slot="home_grid_1">
+      <div><span style="font-size:2rem;">🤖</span><h3>Kids</h3></div>
+      <p style="font-size:0.88rem; opacity:0.9;">5 Products · STEM kits, scooters &amp; more →</p>
+    </a>
+    <a href="category-electronics.html" class="cat-promo cat-elec promo-cta" data-promo-id="PROMO_CAT_ELEC" data-promo-name="Electronics Top Picks" data-creative-name="Electronics Category Card" data-creative-slot="home_grid_2">
+      <div><span style="font-size:2rem;">🎧</span><h3>Electronics</h3></div>
+      <p style="font-size:0.88rem; opacity:0.9;">5 Products · Audio, wearables &amp; SSDs →</p>
+    </a>
+    <a href="category-home-kitchen.html" class="cat-promo cat-home promo-cta" data-promo-id="PROMO_CAT_HOME" data-promo-name="Home & Kitchen Upgrade" data-creative-name="Home Kitchen Card" data-creative-slot="home_grid_3">
+      <div><span style="font-size:2rem;">🍳</span><h3>Home &amp; Kitchen</h3></div>
+      <p style="font-size:0.88rem; opacity:0.9;">5 Products · Air fryers, purifiers &amp; dining →</p>
+    </a>
+    <a href="category-fashion.html" class="cat-promo cat-fash promo-cta" data-promo-id="PROMO_CAT_FASH" data-promo-name="Fashion Essentials" data-creative-name="Fashion Category Card" data-creative-slot="home_grid_4">
+      <div><span style="font-size:2rem;">👟</span><h3>Fashion</h3></div>
+      <p style="font-size:0.88rem; opacity:0.9;">5 Products · Linen shirts, sneakers &amp; totes →</p>
+    </a>
+  </div>
+
+  <h2 class="section-title">Featured Best Sellers</h2>
+  <div id="featured-grid" class="grid-4"></div>
+
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/datalayer.js"></script>
+  <script src="js/app.js"></script>
+  
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // 1. Fire view_promotion for Home page banners
+  var promos = [
+    { promotion_id: "PROMO_FESTIVE_2026", promotion_name: "Festive Mega Sale 10% Off", creative_name: "Hero Banner Electronics", creative_slot: "hero_banner" },
+    { promotion_id: "PROMO_CAT_KIDS", promotion_name: "Kids Learning & Play", creative_name: "Kids Category Card", creative_slot: "home_grid_1" },
+    { promotion_id: "PROMO_CAT_ELEC", promotion_name: "Electronics Top Picks", creative_name: "Electronics Category Card", creative_slot: "home_grid_2" },
+    { promotion_id: "PROMO_CAT_HOME", promotion_name: "Home & Kitchen Upgrade", creative_name: "Home Kitchen Card", creative_slot: "home_grid_3" },
+    { promotion_id: "PROMO_CAT_FASH", promotion_name: "Fashion Essentials", creative_name: "Fashion Category Card", creative_slot: "home_grid_4" }
+  ];
+  window.NovaDL.pushViewPromotion(promos);
+
+  // Bind select_promotion clicks
+  document.querySelectorAll(".promo-cta").forEach(function(el) {
+    el.addEventListener("click", function() {
+      window.NovaDL.pushSelectPromotion({
+        promotion_id: this.getAttribute("data-promo-id"),
+        promotion_name: this.getAttribute("data-promo-name"),
+        creative_name: this.getAttribute("data-creative-name"),
+        creative_slot: this.getAttribute("data-creative-slot")
+      });
+    });
+  });
+
+  // 2. Render 4 featured products (1 from each category) and fire view_item_list
+  var featuredIds = ["KIDS-001", "ELEC-001", "HOME-001", "FASH-002"];
+  var featured = featuredIds.map(function(id) { return window.NovaApp.getProductById(id); }).filter(Boolean);
+  var listName = "Home Featured Products";
+  window.NovaDL.pushViewItemList(listName, featured);
+
+  var grid = document.getElementById("featured-grid");
+  grid.innerHTML = featured.map(function(p, idx) {
+    return (
+      '<div class="card">' +
+        '<div class="card-visual">' + p.icon + '</div>' +
+        '<div class="card-body">' +
+          '<span class="badge">' + p.item_category + '</span>' +
+          '<a href="product.html?id=' + encodeURIComponent(p.item_id) + '" class="card-title feat-link" data-id="' + p.item_id + '" data-index="' + idx + '">' + p.item_name + '</a>' +
+          '<div class="card-meta">' + p.item_brand + ' · ' + p.item_variant + '</div>' +
+          '<div class="price">' + window.NovaApp.formatINR(p.price) + '</div>' +
+          '<div class="card-actions">' +
+            '<a href="product.html?id=' + encodeURIComponent(p.item_id) + '" class="btn btn-outline btn-sm feat-link" data-id="' + p.item_id + '" data-index="' + idx + '">View</a>' +
+            '<button type="button" class="btn btn-primary btn-sm feat-add" data-id="' + p.item_id + '">Add to Cart</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join("");
+
+  grid.querySelectorAll(".feat-link").forEach(function(link) {
+    link.addEventListener("click", function() {
+      var prod = window.NovaApp.getProductById(this.getAttribute("data-id"));
+      if (prod) window.NovaDL.pushSelectItem(prod, Number(this.getAttribute("data-index")), listName);
+    });
+  });
+
+  grid.querySelectorAll(".feat-add").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      window.NovaApp.addToCart(this.getAttribute("data-id"), 1);
+    });
+  });
+});
+</script>
+
+</body>
+</html>

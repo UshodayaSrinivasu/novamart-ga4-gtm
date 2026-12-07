@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout | NovaMart</title>
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Initialize dataLayer & User-ID BEFORE Google Tag Manager -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    (function() {
+      try {
+        var savedUser = JSON.parse(localStorage.getItem('novamart_user') || 'null');
+        if (savedUser && savedUser.user_id) {
+          window.dataLayer.push({
+            user_id: savedUser.user_id,
+            login_status: 'logged_in',
+            user_tier: savedUser.tier || 'standard'
+          });
+        } else {
+          window.dataLayer.push({
+            login_status: 'guest'
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Tag Manager (Replace GTM-XXXXXXX with your Container ID) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+  <!-- End Google Tag Manager -->
+</head>
+<body data-active-nav="">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="site-header"></header>
+
+  <main class="container">
+    
+  <h1 style="margin-bottom:1.25rem;">Checkout</h1>
+  <div id="checkout-empty" style="display:none;" class="panel">
+    <p style="margin-bottom:1rem;">Your cart is empty. Add items before checking out.</p>
+    <a href="index.html" class="btn btn-primary">Browse Products</a>
+  </div>
+
+  <div id="checkout-main" class="checkout-layout">
+    <div class="summary-box">
+      <!-- Step 1: Shipping -->
+      <div id="step-shipping">
+        <span class="step-badge">Step 1 of 2 · Shipping</span>
+        <h2 style="margin-bottom:1rem;">Delivery Details</h2>
+        <form id="shipping-form">
+          <div class="form-group">
+            <label for="ship-name">Recipient Name *</label>
+            <input type="text" id="ship-name" required placeholder="Full name" />
+          </div>
+          <div class="form-group">
+            <label for="ship-city">City *</label>
+            <input type="text" id="ship-city" required placeholder="e.g., Bengaluru" />
+          </div>
+          <div class="form-group">
+            <label for="ship-tier">Shipping Method *</label>
+            <select id="ship-tier">
+              <option value="Standard Delivery|0">Standard Delivery (3–5 days) — Free</option>
+              <option value="Express Delivery|199">Express Delivery (1–2 days) — ₹199</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Continue to Payment</button>
+        </form>
+      </div>
+
+      <!-- Step 2: Payment -->
+      <div id="step-payment" style="display:none;">
+        <span class="step-badge">Step 2 of 2 · Payment</span>
+        <h2 style="margin-bottom:1rem;">Payment &amp; Promo Code</h2>
+        <form id="payment-form">
+          <div class="form-group">
+            <label for="promo-code">Promo Code (Try <code>SAVE10</code>)</label>
+            <div style="display:flex; gap:0.5rem;">
+              <input type="text" id="promo-code" placeholder="Enter SAVE10" />
+              <button type="button" class="btn btn-outline" id="apply-promo-btn">Apply</button>
+            </div>
+            <div id="promo-msg" style="font-size:0.83rem; margin-top:0.35rem;"></div>
+          </div>
+          <div class="form-group">
+            <label for="payment-method">Payment Method *</label>
+            <select id="payment-method">
+              <option value="UPI">UPI (GPay / PhonePe)</option>
+              <option value="Credit Card">Credit / Debit Card</option>
+              <option value="Cash on Delivery">Cash on Delivery</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:0.75rem;">
+            <button type="button" class="btn btn-outline" id="back-to-ship">← Back</button>
+            <button type="submit" class="btn btn-primary" style="flex:1;">Place Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="summary-box" id="order-summary-box"></div>
+  </div>
+
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/datalayer.js"></script>
+  <script src="js/app.js"></script>
+  
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var state = {
+    shippingTier: "Standard Delivery",
+    shippingCost: 0,
+    coupon: ""
+  };
+
+  var totals = window.NovaApp.getCartTotals();
+  if (!totals.items.length) {
+    document.getElementById("checkout-empty").style.display = "block";
+    document.getElementById("checkout-main").style.display = "none";
+    return;
+  }
+
+  // Fire begin_checkout on page load
+  window.NovaDL.pushBeginCheckout(totals.items, totals.total);
+
+  function renderSummary() {
+    var t = window.NovaApp.getCartTotals(state.coupon, state.shippingCost);
+    var itemsHtml = t.items.map(function(ci) {
+      return '<div class="summary-row"><span>' + ci.product.item_name + ' × ' + ci.quantity + '</span><span>' + window.NovaApp.formatINR(ci.product.price * ci.quantity) + '</span></div>';
+    }).join("");
+
+    document.getElementById("order-summary-box").innerHTML =
+      '<h3 style="margin-bottom:1rem;">Order Summary</h3>' +
+      itemsHtml +
+      '<hr style="border:none; border-top:1px solid var(--border); margin:0.75rem 0;" />' +
+      '<div class="summary-row"><span>Subtotal</span><span>' + window.NovaApp.formatINR(t.subtotal) + '</span></div>' +
+      (t.discount > 0 ? '<div class="summary-row" style="color:var(--success);"><span>Discount (SAVE10)</span><span>-' + window.NovaApp.formatINR(t.discount) + '</span></div>' : '') +
+      '<div class="summary-row"><span>GST (18%)</span><span>' + window.NovaApp.formatINR(t.tax) + '</span></div>' +
+      '<div class="summary-row"><span>Shipping (' + state.shippingTier + ')</span><span>' + (t.shipping ? window.NovaApp.formatINR(t.shipping) : 'Free') + '</span></div>' +
+      '<div class="summary-row total"><span>Total</span><span>' + window.NovaApp.formatINR(t.total) + '</span></div>';
+  }
+  renderSummary();
+
+  document.getElementById("ship-tier").addEventListener("change", function() {
+    var parts = this.value.split("|");
+    state.shippingTier = parts[0];
+    state.shippingCost = Number(parts[1]);
+    renderSummary();
+  });
+
+  // Step 1 submit -> add_shipping_info
+  document.getElementById("shipping-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    var t = window.NovaApp.getCartTotals(state.coupon, state.shippingCost);
+    window.NovaDL.pushAddShippingInfo(t.items, t.total, state.shippingTier, state.coupon);
+
+    document.getElementById("step-shipping").style.display = "none";
+    document.getElementById("step-payment").style.display = "block";
+  });
+
+  document.getElementById("back-to-ship").addEventListener("click", function() {
+    document.getElementById("step-payment").style.display = "none";
+    document.getElementById("step-shipping").style.display = "block";
+  });
+
+  document.getElementById("apply-promo-btn").addEventListener("click", function() {
+    var code = document.getElementById("promo-code").value.trim().toUpperCase();
+    var msg = document.getElementById("promo-msg");
+    if (code === "SAVE10") {
+      state.coupon = "SAVE10";
+      msg.style.color = "var(--success)";
+      msg.textContent = "Promo SAVE10 applied (10% off)!";
+    } else {
+      state.coupon = "";
+      msg.style.color = "var(--danger)";
+      msg.textContent = "Invalid code. Use SAVE10 for 10% off.";
+    }
+    renderSummary();
+  });
+
+  // Step 2 submit -> add_payment_info -> create order -> redirect to order-confirmation.html
+  document.getElementById("payment-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    var paymentMethod = document.getElementById("payment-method").value;
+    var t = window.NovaApp.getCartTotals(state.coupon, state.shippingCost);
+
+    window.NovaDL.pushAddPaymentInfo(t.items, t.total, paymentMethod, state.coupon);
+
+    var now = new Date();
+    var datePart = now.toISOString().slice(0, 10).replace(/-/g, "");
+    var randPart = Math.floor(1000 + Math.random() * 9000);
+    var order = {
+      transaction_id: "TXN-" + datePart + "-" + randPart,
+      items: t.items,
+      subtotal: t.subtotal,
+      discount: t.discount,
+      tax: t.tax,
+      shipping: t.shipping,
+      total: t.total,
+      coupon: state.coupon || undefined,
+      payment_type: paymentMethod,
+      shipping_tier: state.shippingTier
+    };
+
+    sessionStorage.setItem(window.NovaApp.LAST_ORDER_KEY, JSON.stringify(order));
+    window.NovaApp.clearCart();
+
+    setTimeout(function() {
+      window.location.href = "order-confirmation.html";
+    }, 250);
+  });
+});
+</script>
+
+</body>
+</html>

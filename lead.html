@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bulk Order & Lead Form | NovaMart</title>
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Initialize dataLayer & User-ID BEFORE Google Tag Manager -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    (function() {
+      try {
+        var savedUser = JSON.parse(localStorage.getItem('novamart_user') || 'null');
+        if (savedUser && savedUser.user_id) {
+          window.dataLayer.push({
+            user_id: savedUser.user_id,
+            login_status: 'logged_in',
+            user_tier: savedUser.tier || 'standard'
+          });
+        } else {
+          window.dataLayer.push({
+            login_status: 'guest'
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Tag Manager (Replace GTM-XXXXXXX with your Container ID) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+  <!-- End Google Tag Manager -->
+</head>
+<body data-active-nav="lead">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="site-header"></header>
+
+  <main class="container">
+    
+  <div class="panel">
+    <span class="badge">Lead Generation Journey</span>
+    <h1 style="margin-bottom:0.4rem;">Bulk Order &amp; Corporate Inquiry</h1>
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.4rem;">
+      Fill out the form below to receive a custom quote. Starting the form fires <code>form_start</code>, and submitting fires <code>generate_lead</code> with an estimated INR value before routing to the Thank-You page.
+    </p>
+
+    <form id="lead-form">
+      <div class="form-group">
+        <label for="lead-name">Full Name *</label>
+        <input type="text" id="lead-name" name="full_name" required placeholder="e.g., Arjun Mehta" />
+      </div>
+      <div class="form-group">
+        <label for="lead-email">Work Email *</label>
+        <input type="email" id="lead-email" name="email" required placeholder="arjun@company.com" />
+      </div>
+      <div class="form-group">
+        <label for="lead-phone">Phone Number *</label>
+        <input type="tel" id="lead-phone" name="phone" required placeholder="+91 98765 43210" />
+      </div>
+      <div class="form-group">
+        <label for="lead-category">Category of Interest *</label>
+        <select id="lead-category" name="category_interest" required>
+          <option value="">-- Select Category --</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Home & Kitchen">Home &amp; Kitchen</option>
+          <option value="Fashion">Fashion</option>
+          <option value="Kids">Kids</option>
+          <option value="Multi-Category">Multi-Category Corporate Gifting</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="lead-budget">Estimated Order Budget (INR) *</label>
+        <select id="lead-budget" name="budget_tier" required>
+          <option value="">-- Select Budget Range --</option>
+          <option value="25000">₹10,000 – ₹50,000 (Est. Value: ₹25,000)</option>
+          <option value="100000">₹50,000 – ₹1,50,000 (Est. Value: ₹1,00,000)</option>
+          <option value="300000">₹1,50,000 – ₹5,00,000 (Est. Value: ₹3,00,000)</option>
+          <option value="750000">₹5,00,000+ (Est. Value: ₹7,50,000)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="lead-notes">Requirements / Delivery Timeline</label>
+        <textarea id="lead-notes" name="notes" rows="3" placeholder="Tell us quantity, customization needs, or target delivery date..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Submit Inquiry</button>
+    </form>
+  </div>
+
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/datalayer.js"></script>
+  <script src="js/app.js"></script>
+  
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var form = document.getElementById("lead-form");
+  var started = false;
+
+  // Fire form_start once on first field interaction
+  form.addEventListener("focusin", function() {
+    if (!started) {
+      started = true;
+      window.NovaDL.pushFormStart("bulk_order_inquiry", "Bulk Order & Corporate Inquiry");
+    }
+  });
+
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+    var leadPayload = {
+      form_id: "bulk_order_inquiry",
+      lead_type: "bulk_order_quote",
+      name: document.getElementById("lead-name").value.trim(),
+      category_interest: document.getElementById("lead-category").value,
+      estimated_value: Number(document.getElementById("lead-budget").value || 0),
+      lead_id: "LEAD-" + Date.now().toString().slice(-6)
+    };
+
+    window.NovaDL.pushGenerateLead(leadPayload);
+    sessionStorage.setItem("novamart_last_lead", JSON.stringify(leadPayload));
+
+    // Brief delay so GTM tags listening to generate_lead fire before navigation
+    setTimeout(function() {
+      window.location.href = "lead-thank-you.html";
+    }, 250);
+  });
+});
+</script>
+
+</body>
+</html>

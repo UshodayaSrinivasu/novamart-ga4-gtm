@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | NovaMart</title>
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Initialize dataLayer & User-ID BEFORE Google Tag Manager -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    (function() {
+      try {
+        var savedUser = JSON.parse(localStorage.getItem('novamart_user') || 'null');
+        if (savedUser && savedUser.user_id) {
+          window.dataLayer.push({
+            user_id: savedUser.user_id,
+            login_status: 'logged_in',
+            user_tier: savedUser.tier || 'standard'
+          });
+        } else {
+          window.dataLayer.push({
+            login_status: 'guest'
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Tag Manager (Replace GTM-XXXXXXX with your Container ID) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+  <!-- End Google Tag Manager -->
+</head>
+<body data-active-nav="login">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="site-header"></header>
+
+  <main class="container">
+    
+  <div class="panel">
+    <h1 style="margin-bottom:0.4rem;">Account Access</h1>
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.25rem;">
+      Sign in or create a demo account to assign a persistent <code>user_id</code> for GA4 cross-session stitching.
+    </p>
+
+    <div id="login-status-box"></div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tab-login">Login</button>
+      <button type="button" class="tab-btn" id="tab-signup">Sign Up</button>
+    </div>
+
+    <form id="auth-form">
+      <div class="form-group" id="name-group" style="display:none;">
+        <label for="auth-name">Full Name</label>
+        <input type="text" id="auth-name" placeholder="e.g., Priya Sharma" />
+      </div>
+      <div class="form-group">
+        <label for="auth-email">Email Address</label>
+        <input type="email" id="auth-email" required placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label for="auth-password">Password (any value works in demo)</label>
+        <input type="password" id="auth-password" required placeholder="••••••••" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;" id="auth-submit-btn">Login</button>
+    </form>
+  </div>
+
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/datalayer.js"></script>
+  <script src="js/app.js"></script>
+  
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var mode = "login";
+  var tabLogin = document.getElementById("tab-login");
+  var tabSignup = document.getElementById("tab-signup");
+  var nameGroup = document.getElementById("name-group");
+  var submitBtn = document.getElementById("auth-submit-btn");
+  var statusBox = document.getElementById("login-status-box");
+
+  function renderStatus() {
+    var user = window.NovaApp.getUser();
+    if (user) {
+      statusBox.innerHTML =
+        '<div class="alert alert-success">Currently logged in as <strong>' + user.name +
+        '</strong> (<code>user_id: ' + user.user_id + '</code>).</div>';
+    } else {
+      statusBox.innerHTML = "";
+    }
+  }
+  renderStatus();
+
+  tabLogin.addEventListener("click", function() {
+    mode = "login";
+    tabLogin.classList.add("active");
+    tabSignup.classList.remove("active");
+    nameGroup.style.display = "none";
+    submitBtn.textContent = "Login";
+  });
+
+  tabSignup.addEventListener("click", function() {
+    mode = "signup";
+    tabSignup.classList.add("active");
+    tabLogin.classList.remove("active");
+    nameGroup.style.display = "block";
+    submitBtn.textContent = "Create Account";
+  });
+
+  document.getElementById("auth-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    var email = document.getElementById("auth-email").value.trim();
+    var rawName = document.getElementById("auth-name").value.trim();
+    var displayName = rawName || email.split("@")[0];
+    var userId = window.NovaApp.generateUserId(email);
+
+    window.NovaApp.setUser({
+      user_id: userId,
+      name: displayName,
+      email: email,
+      tier: "standard"
+    });
+
+    if (mode === "signup") {
+      window.NovaDL.pushSignUp(userId, "email");
+      window.NovaApp.showToast("Account created (" + userId + ")");
+    } else {
+      window.NovaDL.pushLogin(userId, "email");
+      window.NovaApp.showToast("Logged in (" + userId + ")");
+    }
+    renderStatus();
+  });
+});
+</script>
+
+</body>
+</html>

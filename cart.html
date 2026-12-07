@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Cart | NovaMart</title>
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Initialize dataLayer & User-ID BEFORE Google Tag Manager -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    (function() {
+      try {
+        var savedUser = JSON.parse(localStorage.getItem('novamart_user') || 'null');
+        if (savedUser && savedUser.user_id) {
+          window.dataLayer.push({
+            user_id: savedUser.user_id,
+            login_status: 'logged_in',
+            user_tier: savedUser.tier || 'standard'
+          });
+        } else {
+          window.dataLayer.push({
+            login_status: 'guest'
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Tag Manager (Replace GTM-XXXXXXX with your Container ID) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+  <!-- End Google Tag Manager -->
+</head>
+<body data-active-nav="">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="site-header"></header>
+
+  <main class="container">
+    
+  <h1 style="margin-bottom:1.25rem;">Your Shopping Cart</h1>
+  <div id="cart-container"></div>
+
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/datalayer.js"></script>
+  <script src="js/app.js"></script>
+  
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  function renderCart(pushEvent) {
+    var totals = window.NovaApp.getCartTotals();
+    var container = document.getElementById("cart-container");
+
+    if (!totals.items.length) {
+      container.innerHTML =
+        '<div class="panel" style="text-align:center;">' +
+          '<p style="margin-bottom:1rem; color:var(--muted);">Your cart is currently empty.</p>' +
+          '<a href="index.html" class="btn btn-primary">Continue Shopping</a>' +
+        '</div>';
+      return;
+    }
+
+    if (pushEvent) {
+      window.NovaDL.pushViewCart(totals.items, totals.subtotal);
+    }
+
+    var rows = totals.items.map(function(ci) {
+      return (
+        '<tr>' +
+          '<td><strong>' + ci.product.item_name + '</strong><br><span style="font-size:0.82rem; color:var(--muted);">' + ci.product.item_category + ' · ' + ci.product.item_id + '</span></td>' +
+          '<td>' + window.NovaApp.formatINR(ci.product.price) + '</td>' +
+          '<td>' + ci.quantity + '</td>' +
+          '<td><strong>' + window.NovaApp.formatINR(ci.product.price * ci.quantity) + '</strong></td>' +
+          '<td><button type="button" class="btn btn-danger btn-sm remove-btn" data-id="' + ci.product.item_id + '">Remove</button></td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    container.innerHTML =
+      '<table class="cart-table">' +
+        '<thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Line Total</th><th>Action</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table>' +
+      '<div class="summary-box" style="max-width:420px; margin-left:auto;">' +
+        '<div class="summary-row"><span>Subtotal</span><span>' + window.NovaApp.formatINR(totals.subtotal) + '</span></div>' +
+        '<div class="summary-row"><span>Estimated GST (18%)</span><span>' + window.NovaApp.formatINR(totals.tax) + '</span></div>' +
+        '<div class="summary-row total"><span>Estimated Total</span><span>' + window.NovaApp.formatINR(totals.total) + '</span></div>' +
+        '<a href="checkout.html" class="btn btn-primary" style="width:100%; margin-top:0.75rem;">Proceed to Checkout</a>' +
+      '</div>';
+
+    container.querySelectorAll(".remove-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        window.NovaApp.removeFromCart(this.getAttribute("data-id"));
+        renderCart(false);
+      });
+    });
+  }
+
+  renderCart(true);
+});
+</script>
+
+</body>
+</html>
